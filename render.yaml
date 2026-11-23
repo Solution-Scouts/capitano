@@ -1,0 +1,25 @@
+# Render (free) web service for the Capitano ERP.
+# Secrets are NOT stored here: fill them in Render's dashboard (sync: false).
+services:
+  - type: web
+    name: capitano
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: master
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT
+    healthCheckPath: /login
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        value: jjxkbp4v
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
