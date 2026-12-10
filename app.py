@@ -11,7 +11,7 @@ from sqlalchemy import func, case, extract, and_, or_, cast, Date, text
 import uuid
 import calendar
 from functools import wraps
-from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, make_response
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -4437,11 +4437,15 @@ def public_catalog():
     company_name = setting.company_name if setting and setting.company_name else "مصنع كابيتانو"
     company_logo = setting.company_logo if setting and setting.company_logo else 'Untitled_design.png'
 
-    return render_template('public_catalog.html',
+    resp = make_response(render_template('public_catalog.html',
                            catalog_data=catalog_data,
                            ref_phone=ref_phone,
                            company_logo=company_logo,
-                           company_name=company_name)
+                           company_name=company_name))
+    # الكتالوج عام ومفيهوش بيانات خاصة بحد: Vercel يحتفظ بنسخة 5 دقايق بدل ما السيرفر يبني الصفحة لكل زائر
+    resp.headers['Cache-Control'] = 'public, max-age=0, s-maxage=300, stale-while-revalidate=60'
+    resp.headers['CDN-Cache-Control'] = 'public, s-maxage=300, stale-while-revalidate=60'
+    return resp
 @app.route('/invoice/convert/<int:id>')
 @login_required
 def convert_to_invoice(id):
