@@ -5,13 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>كتالوج المنتجات | مصنع كابيتانو</title>
-    <link rel="icon" type="image/x-icon" href="/static/uploads/{{ company_logo }}">
-    <link rel="shortcut icon" href="/static/uploads/{{ company_logo }}">
+    <link rel="icon" type="image/x-icon" href="{{ img_base }}{{ company_logo }}">
+    <link rel="shortcut icon" href="{{ img_base }}{{ company_logo }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="مصنع كابيتانو">
     <meta property="og:title" content="كتالوج المنتجات | مصنع كابيتانو">
     <meta property="og:description" content="تصفح أحدث موديلات وأسعار مصنع كابيتانو">
-    <meta property="og:image" content="https://capitano-eg.vercel.app/static/uploads/{{ company_logo }}">
+    <meta property="og:image" content="{{ img_base }}{{ company_logo }}">
     <meta name="description" content="تصفح أحدث موديلات وأسعار مصنع كابيتانو">
 
 
@@ -229,7 +229,7 @@
                             <span class="badge bg-light text-dark border position-absolute top-0 end-0 m-2"
                                 style="z-index: 10;">#{{ p.barcode if p.barcode else p.id }}</span>
 
-                            <img src="/static/uploads/{{ p.model.image }}" loading="lazy"
+                            <img src="{{ img_base }}{{ p.model.image }}" loading="lazy"
                                 onclick="viewImage(this.src, '{{ p.model.name }}')"
                                 onerror="this.src='https://via.placeholder.com/300?text=No+Image'">
 

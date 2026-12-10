@@ -186,6 +186,37 @@ if not os.path.exists(app.config['UPLOAD_FOLDER']):
 
 db = SQLAlchemy(app)
 
+# ضغط الصفحات (gzip) من السيرفر نفسه: Vercel بيحسب البيانات الخارجة من السيرفر قبل ضغطه هو
+import gzip as _gzip
+
+@app.after_request
+def _compress_response(response):
+    try:
+        if (response.status_code != 200 or response.direct_passthrough
+                or 'Content-Encoding' in response.headers
+                or 'gzip' not in (request.headers.get('Accept-Encoding') or '').lower()
+                or response.mimetype not in ('text/html', 'application/json', 'text/css',
+                                             'application/javascript', 'text/plain')):
+            return response
+        data = response.get_data()
+        if len(data) < 1024:
+            return response
+        response.set_data(_gzip.compress(data, compresslevel=5))
+        response.headers['Content-Encoding'] = 'gzip'
+        response.headers['Content-Length'] = str(len(response.get_data()))
+        vary = response.headers.get('Vary')
+        response.headers['Vary'] = (vary + ', Accept-Encoding') if vary else 'Accept-Encoding'
+    except Exception:
+        pass
+    return response
+
+# الصور بتتجاب من Cloudinary مباشرة (مضغوطة، عرض 800 بحد أقصى) من غير ما تعدّي على Vercel
+IMG_BASE = f"https://res.cloudinary.com/{os.environ.get('CLOUDINARY_CLOUD_NAME', 'jjxkbp4v')}/image/upload/f_auto,q_auto,c_limit,w_800/"
+
+@app.context_processor
+def inject_img_base():
+    return {'img_base': IMG_BASE}
+
 @app.route('/static/uploads/<path:filename>')
 def serve_cloudinary_image(filename):
     local_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
@@ -1462,12 +1493,12 @@ def serve_manifest():
       "orientation": "portrait",
       "icons": [
         {
-          "src": f"/static/uploads/{logo}",
+          "src": f"{IMG_BASE}{logo}",
           "sizes": "192x192",
           "type": "image/png"
         },
         {
-          "src": f"/static/uploads/{logo}",
+          "src": f"{IMG_BASE}{logo}",
           "sizes": "512x512",
           "type": "image/png"
         }
@@ -5522,7 +5553,7 @@ def update_product_image():
             if variant:
                 variant.model.image = filename
                 db.session.commit()
-                return jsonify({'success': True, 'message': 'تم تحديث الصورة بنجاح', 'image_url': f'/static/uploads/{filename}'})
+                return jsonify({'success': True, 'message': 'تم تحديث الصورة بنجاح', 'image_url': f'{IMG_BASE}{filename}'})
             else:
                 return jsonify({'success': False, 'message': 'المنتج غير موجود'}), 404
 

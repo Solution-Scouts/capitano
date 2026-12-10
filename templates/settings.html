@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>إعدادات النظام</title>
-    <link rel="icon" type="image/x-icon" href="/static/uploads/{{ company_logo }}">
-    <link rel="shortcut icon" href="/static/uploads/{{ company_logo }}">
-    <meta property="og:image" content="https://capitano-eg.vercel.app/static/uploads/{{ company_logo }}">
+    <link rel="icon" type="image/x-icon" href="{{ img_base }}{{ company_logo }}">
+    <link rel="shortcut icon" href="{{ img_base }}{{ company_logo }}">
+    <meta property="og:image" content="{{ img_base }}{{ company_logo }}">
     <meta property="og:title" content="كابيتانو | Capitano">
 
     
@@ -155,7 +155,7 @@
                                 <label class="form-label fw-bold small">شعار الشركة (Logo)</label>
                                 <div class="logo-upload-area" onclick="document.getElementById('logoInput').click()">
                                     {% if company_logo %}
-                                        <img loading="lazy" id="logoPreview" src="/static/uploads/{{ company_logo }}" class="logo-preview">
+                                        <img loading="lazy" id="logoPreview" src="{{ img_base }}{{ company_logo }}" class="logo-preview">
                                     {% else %}
                                         <div id="placeholderIcon" class="text-center">
                                             <i class="fas fa-cloud-upload-alt upload-icon"></i>

@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <title>{{ 'عرض سعر #' if order.is_proforma else 'فاتورة #' }}{{ order.id }}</title>
-    <link rel="icon" type="image/x-icon" href="/static/uploads/{{ company_logo }}">
-    <link rel="shortcut icon" href="/static/uploads/{{ company_logo }}">
-    <meta property="og:image" content="https://capitano-eg.vercel.app/static/uploads/{{ company_logo }}">
+    <link rel="icon" type="image/x-icon" href="{{ img_base }}{{ company_logo }}">
+    <link rel="shortcut icon" href="{{ img_base }}{{ company_logo }}">
+    <meta property="og:image" content="{{ img_base }}{{ company_logo }}">
     <meta property="og:title" content="كابيتانو | Capitano">
 
 
@@ -234,9 +234,9 @@
                 <div class="header-grid">
                     <div style="width: 40%; text-align: right;">
                         {% if global_company_logo %}
-                        <img loading="lazy" src="/static/uploads/{{ global_company_logo }}" class="logo-img" crossorigin="anonymous">
+                        <img loading="lazy" src="{{ img_base }}{{ global_company_logo }}" class="logo-img" crossorigin="anonymous">
                         {% elif company_logo %}
-                        <img loading="lazy" src="/static/uploads/{{ company_logo }}" class="logo-img" crossorigin="anonymous">
+                        <img loading="lazy" src="{{ img_base }}{{ company_logo }}" class="logo-img" crossorigin="anonymous">
                         {% else %}
                         <h2 class="fw-bold text-primary m-0">اسم الشركة</h2>
                         {% endif %}

@@ -5,9 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>لوحة القيادة</title>
-    <link rel="icon" type="image/x-icon" href="/static/uploads/{{ company_logo }}">
-    <link rel="shortcut icon" href="/static/uploads/{{ company_logo }}">
-    <meta property="og:image" content="https://capitano-eg.vercel.app/static/uploads/{{ company_logo }}">
+    <link rel="icon" type="image/x-icon" href="{{ img_base }}{{ company_logo }}">
+    <link rel="shortcut icon" href="{{ img_base }}{{ company_logo }}">
+    <meta property="og:image" content="{{ img_base }}{{ company_logo }}">
     <meta property="og:title" content="كابيتانو | Capitano">
 
 
@@ -235,10 +235,10 @@
         <div class="sidebar" id="sidebar">
             <div class="sidebar-header">
                 {% if global_company_logo %}
-                <img loading="lazy" src="/static/uploads/{{ global_company_logo }}" class="bg-white rounded p-1 mb-2"
+                <img loading="lazy" src="{{ img_base }}{{ global_company_logo }}" class="bg-white rounded p-1 mb-2"
                     style="width: 70px; height: 70px; object-fit: contain;">
                 {% elif company_logo %}
-                <img loading="lazy" src="/static/uploads/{{ company_logo }}" class="bg-white rounded p-1 mb-2"
+                <img loading="lazy" src="{{ img_base }}{{ company_logo }}" class="bg-white rounded p-1 mb-2"
                     style="width: 70px; height: 70px; object-fit: contain;">
                 {% else %}
                 <div class="bg-light text-dark rounded-circle d-inline-flex align-items-center justify-content-center mb-2"
