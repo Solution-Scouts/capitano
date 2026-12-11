@@ -186,6 +186,23 @@ if not os.path.exists(app.config['UPLOAD_FOLDER']):
 
 db = SQLAlchemy(app)
 
+# الصفحات العامة اللي مش بتعتمد على المستخدم (زي الكتالوج) ما يتضافلهاش Vary: Cookie
+from flask import g
+from flask.sessions import SecureCookieSessionInterface
+
+class _PublicAwareSessionInterface(SecureCookieSessionInterface):
+    def save_session(self, app_, session_, response):
+        super().save_session(app_, session_, response)
+        if getattr(g, 'public_cacheable', False):
+            parts = [v.strip() for v in (response.headers.get('Vary') or '').split(',')
+                     if v.strip() and v.strip().lower() != 'cookie']
+            if parts:
+                response.headers['Vary'] = ', '.join(parts)
+            else:
+                response.headers.pop('Vary', None)
+
+app.session_interface = _PublicAwareSessionInterface()
+
 # ضغط الصفحات (gzip) من السيرفر نفسه: Vercel بيحسب البيانات الخارجة من السيرفر قبل ضغطه هو
 import gzip as _gzip
 
@@ -4445,6 +4462,7 @@ def public_catalog():
     # الكتالوج عام ومفيهوش بيانات خاصة بحد: Vercel يحتفظ بنسخة 5 دقايق بدل ما السيرفر يبني الصفحة لكل زائر
     resp.headers['Cache-Control'] = 'public, max-age=0, s-maxage=300, stale-while-revalidate=60'
     resp.headers['CDN-Cache-Control'] = 'public, s-maxage=300, stale-while-revalidate=60'
+    g.public_cacheable = True  # عشان ما يتضافش Vary: Cookie (Vercel ما بيخزنش الصفحات اللي فيها ده)
     return resp
 @app.route('/invoice/convert/<int:id>')
 @login_required
