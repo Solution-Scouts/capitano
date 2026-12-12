@@ -208,6 +208,8 @@ import gzip as _gzip
 
 @app.after_request
 def _compress_response(response):
+    # [تشخيص مؤقت] هل الطلب واصل للسيرفر وفيه Accept-Encoding؟ (هيتشال بعد التأكد)
+    response.headers['X-Origin-AE'] = (request.headers.get('Accept-Encoding') or '-')[:60]
     try:
         if (response.status_code != 200 or response.direct_passthrough
                 or 'Content-Encoding' in response.headers
@@ -220,6 +222,7 @@ def _compress_response(response):
             return response
         response.set_data(_gzip.compress(data, compresslevel=5))
         response.headers['Content-Encoding'] = 'gzip'
+        response.headers['X-Origin-Gzip'] = '1'
         response.headers['Content-Length'] = str(len(response.get_data()))
         vary = response.headers.get('Vary')
         response.headers['Vary'] = (vary + ', Accept-Encoding') if vary else 'Accept-Encoding'
